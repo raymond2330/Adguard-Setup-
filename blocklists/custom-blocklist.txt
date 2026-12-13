@@ -1,0 +1,71 @@
+! Title: Custom Blocklist (this network)
+! Description: Ad and tracking domains that got past the public blocklists on this network.
+!              Built from AdGuard Home query-log analysis. See D:\AdGuard\blocklists\ANALYSIS-phone.md
+! Homepage: D:\AdGuard\SETUP.md (section 10)
+! Last modified: 2026-12-13
+!
+! Syntax: one rule per line.  ||example.com^  blocks example.com AND all its subdomains.
+!         Lines starting with ! are comments. To unblock something, delete the line
+!         or put ! in front of it, then in the admin panel: Filters -> DNS blocklists -> Check for updates.
+
+||taxssp.com^
+! DSP / ad SDK gateway: sdk / dsp / dsp-sea  (also in 1Hosts Xtra)
+||apicgate.com^
+! Same ad platform, public.apicmob.com, queried together with dsp-sea.apicgate.com  (also in 1Hosts Xtra)
+||apicmob.com^
+! Playable/gamified ad content (s. / cdn.), loaded during an ad break  (also in 1Hosts Xtra)
+||gamifyspace.com^
+! Ad mediation endpoints ape-androids / ib, loaded during an ad break  (also in 1Hosts Xtra)
+||auappservice.com^
+!
+! ---------------------------------------------------------------------------------------------
+||h5.meicaizi.com^
+||h5-api.meicaizi.com^
+||h5.loklok.site^
+||h5-api.hehekang.com^
+||js1.dutun.cc^
+||js1.meicaizi.com^
+||cdn.mreceix.com^
+||app.adjust.com^$important
+||app.appsflyer.com^$important
+||bnc.lt^
+!
+! ---------------------------------------------------------------------------------------------
+! Telemetry / tracking
+! ---------------------------------------------------------------------------------------------
+! Microsoft app telemetry (Outlook / SwiftKey / Office on Android). Apps work normally without it.
+! (also in HaGeZi Pro++, HaGeZi Ultimate, 1Hosts Xtra)
+||mobile.events.data.microsoft.com^
+
+! Browser cryptominer (uses your CPU to mine coins on websites).
+||mineralt.io^
+||taboola.com^$important
+||pagead.l.doubleclick.net^$important
+||mssl.fwmrm.net^
+||tags.crwdcntrl.net^$important
+||zenaps.com^
+! Meta (Facebook) Pixel on websites. The Facebook / Instagram / Messenger apps do NOT use it.
+! Side effect: "Continue with Facebook" login buttons on some WEBSITES may stop working.
+||connect.facebook.net^
+! Website analytics.
+||posthog.com^
+||rudderstack.com^
+||udc.yahoo.com^
+||tagmanager.google.com^
+! Pinterest "Pin it" / embed widget on websites (tracks visits). Pinterest app is not affected.
+||widgets.pinterest.com^
+! Smart-TV viewing trackers (Samba TV, Roku) and Apple analytics.
+||tvinteractive.tv^
+||amoeba.web.roku.com^
+||xp.apple.com^
+!
+||cratepathtanglenb.online^
+||nice8784722.food^
+||r2j8l-4qp.shop^
+!
+! ---------------------------------------------------------------------------------------------
+! EXCEPTIONS (allow rules: @@ beats any normal block rule in ANY list)
+! ---------------------------------------------------------------------------------------------
+! Call of Duty: Mobile (Garena) downloads/login. HaGeZi's DynDNS Blocklist lists garenanow.com,
+! which would break the game on the 2 devices that play it.
+@@||garenanow.com^
