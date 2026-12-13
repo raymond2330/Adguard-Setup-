@@ -2,7 +2,7 @@
 # Run as Administrator:  powershell -ExecutionPolicy Bypass -File D:\AdGuard\scripts\firewall-rules.ps1
 # Access is limited to the local network (LocalSubnet) and Tailscale (100.64.0.0/10).
 # Note: LocalSubnet = whatever network the PC is currently on (also a cafe/hotel Wi-Fi).
-# See SETUP.md Problem 9 to limit these rules to the Private profile.
+# See README.md Problem 9 to limit these rules to the Private profile.
 $exe    = 'D:\AdGuard\AdGuardHome\AdGuardHome.exe'
 $remote = @('LocalSubnet', '100.64.0.0/10')
 

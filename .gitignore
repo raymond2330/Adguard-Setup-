@@ -1,16 +1,15 @@
 # ---------------------------------------------------------------
 # AdGuard Home setup repo — keep secrets, binaries and logs out of git
+# Personal files are excluded locally in .git/info/exclude.
 # ---------------------------------------------------------------
 
-# Admin password in plain text — NEVER commit
-admin-credentials.txt
+# Passwords / credentials — NEVER commit
+*credentials*
+*password*
+*.secret
 
-# The server folder:
-#   AdGuardHome.exe        33 MB binary (download it from the official releases instead)
-#   AdGuardHome.yaml       config incl. the admin password hash and your network details
-#   AdGuardHome.yaml.bak-* config backups (same content)
-#   data/                  query log (every site every device visited), stats, downloaded lists
-# It is also readable only by Administrators, so `git add` would fail on it anyway.
+# The server folder: binary, config (password hash, network details),
+# query log, statistics and downloaded lists
 AdGuardHome/
 
 # Same files if the server is ever placed at the repo root again
@@ -20,17 +19,10 @@ AdGuardHome.yaml.bak*
 /data/
 /userfilters/
 
-# First-run log: contains this network's PUBLIC IPv6 addresses
-setup-first-run.log
+# Logs and query-log exports (browsing history, IP addresses)
 *.log
-
-# Query-log exports from analyze-client.py or manual exports (browsing history)
 *querylog*.json
 qlog/
-
-# Optional: uncomment to keep the device analysis private
-# (it names a phone and the apps used on it)
-# blocklists/ANALYSIS-*.md
 
 # Python
 __pycache__/
@@ -46,6 +38,3 @@ venv/
 Thumbs.db
 desktop.ini
 .DS_Store
-
-blocklists/ANALYSIS-phone.md
-blocklists/ADBLOCK-TEST-REVIEW.md

@@ -13,7 +13,7 @@ This PC (Windows 11) runs **AdGuard Home** as a network-wide DNS server that blo
 | Runs as | Windows service **`AdGuardHome`**, Startup type **Automatic** (starts at boot, no login needed), account `LocalSystem` |
 | DNS server | port **53** (UDP + TCP), all interfaces |
 | Admin panel | **http://127.0.0.1/** on this PC · **http://192.168.1.10/** from the LAN · http://100.64.0.10/ over Tailscale |
-| Admin login | user `admin`; the password is in `D:\AdGuard\admin-credentials.txt` |
+| Admin login | user `admin`; the password is kept privately on this PC (not in this repo) |
 | Upstream DNS | AdGuard DNS → Quad9 → Cloudflare (all encrypted DNS-over-HTTPS) |
 | Blocklists | 30 public lists (~1.94 million rules) + 1 custom list (`D:\AdGuard\blocklists\custom-blocklist.txt`) |
 | Setup date | 2026-12-12 |
@@ -40,15 +40,10 @@ This PC (Windows 11) runs **AdGuard Home** as a network-wide DNS server that blo
 
 ```
 D:\AdGuard\
-├── SETUP.md                  ← this document
-├── admin-credentials.txt     ← web-panel username/password (keep private; not in git)
+├── README.md                 ← this document
 ├── .gitignore                ← keeps the items marked (not in git) out of the GitHub repo
-├── setup-first-run.log       ← log from the very first run (not in git: contains public IPs)
 ├── blocklists\
-│   ├── custom-blocklist.txt  ← OUR OWN blocklist (editable, loaded by AdGuard Home) — section 10
-│   ├── ANALYSIS-phone.md ← query-log analysis that produced it
-│   ├── PROCESSED-REVIEW.md   ← every allowed domain, and why it is allowed or was blocked
-│   └── ADBLOCK-TEST-REVIEW.md ← ad-block test sites: what failed, what was blocked, what can't be
+│   └── custom-blocklist.txt  ← OUR OWN blocklist (editable, loaded by AdGuard Home) — section 10
 ├── scripts\
 │   ├── analyze-client.py     ← analyse one device's query log (section 10)
 │   ├── start-adguard.bat     ← start the server
@@ -181,7 +176,7 @@ POST http://127.0.0.1:3000/control/install/check_config   -> web :80 OK, dns :53
 POST http://127.0.0.1:3000/control/install/configure
      { web: 0.0.0.0:80, dns: 0.0.0.0:53, username: "admin", password: <random 20 chars> }
 ```
-- The admin password was **randomly generated** (20 characters) and saved to `D:\AdGuard\admin-credentials.txt`.
+- The admin password was **randomly generated** (20 characters) and saved in a private file on this PC (not in this repo).
 - After `configure`, the server moved from port 3000 to **port 80 (web) and port 53 (DNS)** and wrote `AdGuardHome.yaml`.
 - Check: `Resolve-DnsName example.com -Server 127.0.0.1` resolved, and `doubleclick.net` → `0.0.0.0` (blocked by the default AdGuard DNS filter).
 
@@ -361,7 +356,7 @@ Cache:                   enabled, optimistic caching ON
 - **Solution:** steps that don't need admin (download, first run, wizard, DNS settings, blocklists) ran normally. Port 53 and port 80 do **not** need admin on Windows. The admin-only steps (service install, folder move, firewall) were bundled into small PowerShell scripts and launched with `Start-Process … -Verb RunAs`, which shows the UAC prompt. Every `.bat` in `scripts\` relaunches itself this way, so you never need to open an admin terminal first.
 
 ### Problem 2 — `permcheck` warnings and "Access is denied" on first run
-- **Symptom:** the first-run log (`setup-first-run.log`) showed:
+- **Symptom:** the first-run log showed:
   ```
   [error] permcheck: setting security info type=directory path=D:\AdGuard err="setting security info: Access is denied."
   [info]  permcheck: warning: owner is not in administrators group ...
@@ -380,7 +375,7 @@ Cache:                   enabled, optimistic caching ON
   3. Move `AdGuardHome.exe`, `AdGuardHome.yaml`, `data\` and the readme files into the new subfolder `D:\AdGuard\AdGuardHome\`.
   4. Reinstall the service from there (`cd D:\AdGuard\AdGuardHome; .\AdGuardHome.exe -s install`).
 
-  Now only `D:\AdGuard\AdGuardHome\` is locked (as AdGuard intends), and `D:\AdGuard\` (SETUP.md, scripts, credentials) is a normal folder. All settings, lists and the password carried over unchanged. To edit `AdGuardHome.yaml` by hand, use an editor started as Administrator.
+  Now only `D:\AdGuard\AdGuardHome\` is locked (as AdGuard intends), and `D:\AdGuard\` (README.md, scripts) is a normal folder. All settings, lists and the password carried over unchanged. To edit `AdGuardHome.yaml` by hand, use an editor started as Administrator.
 
 ### Problem 4 — One blocklist was added with the wrong name
 - **Symptom:** after adding lists, two entries were named "Stalkerware Indicators List", and "Scam Blocklist by DurableNapkin" was missing. The URLs showed the entry for `filter_10.txt` (the scam list) carried the stalkerware name.
@@ -415,7 +410,7 @@ Cache:                   enabled, optimistic caching ON
 ### Problem 10 — Some ads on the phone 192.168.1.20 were still showing
 - **Symptom:** ads still appeared on the phone even though 72.7% of its DNS queries were blocked.
 - **Cause:** the drama app (`meicaizi.com`) asks many ad networks at once at every ad break and shows whichever answers. The big networks (TradPlus, Pangle, Vungle, Maticoo, DoubleClick, PubNative) were blocked. Five smaller Asian ad networks were on **none** of the 13 installed lists, so they answered and served the ad.
-- **Solution:** analysed all 2,155 queries from the device and created `D:\AdGuard\blocklists\custom-blocklist.txt`, which blocks `taxssp.com`, `apicgate.com`, `apicmob.com`, `gamifyspace.com`, `auappservice.com` and `mobile.events.data.microsoft.com`. All six were tested and return `0.0.0.0`, and the app's own domains still work. Full evidence: `blocklists\ANALYSIS-phone.md`. Ads inside Instagram, Facebook, TikTok and YouTube come from the same servers as the content and **cannot** be blocked by DNS (explained in the analysis).
+- **Solution:** analysed all 2,155 queries from the device and created `D:\AdGuard\blocklists\custom-blocklist.txt`, which blocks `taxssp.com`, `apicgate.com`, `apicmob.com`, `gamifyspace.com`, `auappservice.com` and `mobile.events.data.microsoft.com`. All six were tested and return `0.0.0.0`, and the app's own domains still work. Ads inside Instagram, Facebook, TikTok and YouTube come from the same servers as the content and **cannot** be blocked by DNS.
 
 ### Problem 11 — Query-log export stopped after 500 entries
 - **Symptom:** paging through `/control/querylog` with `older_than=<timestamp>` returned an empty/invalid response on page 2.
@@ -455,7 +450,7 @@ AdGuard Home has no "change password" button; the password is stored as a bcrypt
    ```
 2. Run `scripts\stop-adguard.bat`.
 3. Open Notepad **as Administrator** and open `D:\AdGuard\AdGuardHome\AdGuardHome.yaml`. Under `users:`, replace the `password:` value with the new hash (keep the quotes).
-4. Run `scripts\start-adguard.bat`, log in with the new password, and update or delete `admin-credentials.txt`.
+4. Run `scripts\start-adguard.bat`, log in with the new password, and update your saved copy of the password.
 
 ### Updating AdGuard Home
 When an update exists, the dashboard shows a banner. Click **Update now**; it updates in place and restarts the service. To update manually: stop the service, replace `D:\AdGuard\AdGuardHome\AdGuardHome.exe` with the new one (verify its SHA-256 against `checksums.txt`), then start the service.
@@ -486,18 +481,18 @@ Copy `D:\AdGuard\AdGuardHome\AdGuardHome.yaml` (all settings, including users an
 - **Symptom:** while using the drama app, the phone suddenly jumped into TikTok (Shop) or Shopee.
 - **Cause:** auto-redirect ads. The log shows an ad from `apicgate.com`/`apicmob.com` at 21:22:06–10, then TikTok launching at 21:22:15 and loading TikTok Shop images. Another ad burst was followed by `app.adjust.com`, a click-tracking redirect link. AdGuard DNS filter *allow-lists* that domain on purpose (`@@||app.adjust.com^|`) so normal "open in app" links keep working.
 - **Solution (AdGuard):** the ad network was already in the custom list, and `||app.adjust.com^$important` was added (`$important` beats the allow-rule; verified FilteredBlackList). Shopee/Lazada etc. were already blocked under **Blocked services** (set in the admin panel, not during setup).
-- **Limit:** opening another app is an Android action on the phone itself, with no DNS involved, so DNS can only remove the ads and links that trigger it. To stop the jumps completely, turn off **Open supported links** for TikTok/Shopee/Lazada on the phone. Details: `blocklists\ANALYSIS-phone.md` section 7.
+- **Limit:** opening another app is an Android action on the phone itself, with no DNS involved, so DNS can only remove the ads and links that trigger it. To stop the jumps completely, turn off **Open supported links** for TikTok/Shopee/Lazada on the phone.
 
 ### Problem 16 — Loklok kept showing its own "default" ad after all ad networks were blocked
 - **Symptom:** the same fallback ad kept appearing in Loklok, even though no outside ad domain was getting through.
 - **Cause:** it's Loklok's **own** promo. When its ad networks fail, the app opens its own web page `h5.meicaizi.com` (plus `h5-api.meicaizi.com`) inside the app, and that page has a banner of Loklok's dramas. Proof: each load is followed in the same second by Android WebView's Safe Browsing check.
 - **Solution (experiment):** blocked those two domains in `custom-blocklist.txt`. The popup ("Congratulations / gift / redeem VIP") then came back from **rotated** domains (`h5.loklok.site`, `h5-api.hehekang.com`), so those were blocked too, along with the web app's code hosts `js1.dutun.cc` and `js1.meicaizi.com`. That way a new page address still has no code to run. To spot the next rotation, look for a new `h5.*`/`js1.*` domain at the same second as `ohttp-relay-safebrowsing-android...` in the Query Log.
-- **Final result:** the popup kept appearing even with every web-page domain blocked, and also during a test block of Loklok's file server `static.ussss.cc`, which was reverted. It's **built into the Loklok app**, triggered by its main server `api.meicaizi.com`, which also serves the videos. **DNS cannot remove it** without breaking Loklok. Only Loklok VIP or another app gets rid of it. This was proven at the user's request: blocking `api.meicaizi.com` made Loklok load nothing at all (it retried every 20 s with no fallback address), so the block was reverted. Video and subtitle servers stay allowed. If Loklok's in-app web pages (VIP purchase, events) break, comment the two lines out again. If the ad persists, it's built into the app or saved on the phone, and DNS can't remove it. Details: `blocklists\ANALYSIS-phone.md` section 8.
+- **Final result:** the popup kept appearing even with every web-page domain blocked, and also during a test block of Loklok's file server `static.ussss.cc`, which was reverted. It's **built into the Loklok app**, triggered by its main server `api.meicaizi.com`, which also serves the videos. **DNS cannot remove it** without breaking Loklok. Only Loklok VIP or another app gets rid of it. This was proven at the user's request: blocking `api.meicaizi.com` made Loklok load nothing at all (it retried every 20 s with no fallback address), so the block was reverted. Video and subtitle servers stay allowed. If Loklok's in-app web pages (VIP purchase, events) break, comment the two lines out again. If the ad persists, it's built into the app or saved on the phone, and DNS can't remove it.
 
 ### Problem 17 — Ad-block test websites did not show 100%
 - **Symptom:** adblock.turtlecute.org, adblock-tester.com, canyoublockit.com and superadblocktest.com, opened in Brave on the phone, showed some tests as failed.
 - **Cause:** two different things. (1) Some test domains really did get through: 49 of the 481 tested domains weren't blocked, some because the AdGuard DNS filter allow-lists them on purpose (`@@` rules). (2) Part of every test is **impossible for any DNS blocker**: cosmetic checks, scripts and banners served from the test site's own domain, ads inside a video player, and URL paths (DNS only sees the domain name). turtlecute's own page says a DNS filter "cannot get 100% without a browser extension".
-- **Solution:** every tested domain was extracted from the sites' scripts and checked with `check_host`. 19 safe-to-block ad/tracker/miner domains were added to `custom-blocklist.txt` (`$important` for the allow-listed ones). Now 451 of 481 are blocked (94%). The other 30 stay allowed because blocking them breaks things (cookie-consent boxes, Facebook/Instagram/YouTube, push notifications, e-mail and shop links). For the cosmetic/script part, set Brave Shields to **Aggressive**. Full table: `blocklists\ADBLOCK-TEST-REVIEW.md`.
+- **Solution:** every tested domain was extracted from the sites' scripts and checked with `check_host`. 19 safe-to-block ad/tracker/miner domains were added to `custom-blocklist.txt` (`$important` for the allow-listed ones). Now 451 of 481 are blocked (94%). The other 30 stay allowed because blocking them breaks things (cookie-consent boxes, Facebook/Instagram/YouTube, push notifications, e-mail and shop links). For the cosmetic/script part, set Brave Shields to **Aggressive**.
 
 ### Problem 18 — The phone still bypasses AdGuard for part of its lookups (router IPv6 DNS)
 - **Symptom:** after Problem 17, the ad-block tests still showed failures. In the second run (04:30), every domain on the custom list showed as blocked in the Query Log, but **318 of the 451 blocked test domains never reached AdGuard Home at all** (e.g. `pagead2.googlesyndication.com`, `connect.facebook.net`, `www.google-analytics.com`).
@@ -552,7 +547,7 @@ Copy `D:\AdGuard\AdGuardHome\AdGuardHome.yaml` (all settings, including users an
 ## 10. Custom blocklist and query-log analysis
 
 ### The custom list
-`D:\AdGuard\blocklists\custom-blocklist.txt` is loaded into AdGuard Home as a normal blocklist named **"Custom Blocklist (this network)"** (Filters → DNS blocklists). It holds domains found by analysing real traffic and ad-block test sites that the public lists missed. Currently it has 35 rules (including one `@@` exception); each has a `!` comment explaining it, and the details are in `blocklists\ANALYSIS-phone.md`, `PROCESSED-REVIEW.md` and `ADBLOCK-TEST-REVIEW.md`.
+`D:\AdGuard\blocklists\custom-blocklist.txt` is loaded into AdGuard Home as a normal blocklist named **"Custom Blocklist (this network)"** (Filters → DNS blocklists). It holds domains found by analysing real traffic and ad-block test sites that the public lists missed. Currently it has 35 rules (including one `@@` exception); each has a `!` comment explaining it.
 
 **To add a domain:**
 1. Open `custom-blocklist.txt` in Notepad. No admin rights are needed; this folder is not locked.
@@ -566,10 +561,10 @@ Copy `D:\AdGuard\AdGuardHome\AdGuardHome.yaml` (all settings, including users an
 How AdGuard Home is allowed to read this file: the `safe_fs_patterns` entry `D:\AdGuard\blocklists\*.txt` in `AdGuardHome.yaml` (Problem 12). Any other `.txt` list you put in that folder can be added the same way (Filters → DNS blocklists → Add blocklist → *Add a custom list* → enter the full file path).
 
 ### Review of all allowed ("Processed") domains
-`blocklists\PROCESSED-REVIEW.md` lists all 164 domains that were allowed, grouped by app, with what each one is and why it stays allowed or was blocked. Result: 20 are now blocked, `cdn.mreceix.com` (an ad image server) was added, and the remaining 143 are needed by the phone or its apps.
+All 164 domains that were allowed were reviewed one by one, grouped by app: what each one is and whether it should stay allowed. Result: 20 are now blocked, `cdn.mreceix.com` (an ad image server) was added, and the remaining 143 are needed by the phone or its apps.
 
 ### Ad-block test sites
-`blocklists\ADBLOCK-TEST-REVIEW.md` checks every domain used by four ad-block test sites (Problem 17): 19 were added to the custom list, 30 stay allowed with the reason for each, and it explains which test items no DNS blocker can pass.
+Every domain used by four ad-block test sites was checked (Problem 17): 19 were added to the custom list, 30 stay allowed because blocking them breaks things. See Problem 17 for which test items no DNS blocker can pass.
 
 ### Finding ads that still get through, for any device
 1. Use the device normally for a while, especially the apps that show ads.
@@ -577,6 +572,7 @@ How AdGuard Home is allowed to read this file: the `safe_fs_patterns` entry `D:\
    ```powershell
    python D:\AdGuard\scripts\analyze-client.py <device-IP>
    ```
+   It asks for the admin password. To skip the prompt, add `--creds <file>` (a text file with a `Password: …` line), or set the `ADGUARD_CREDS` environment variable to that file's path once: `setx ADGUARD_CREDS "<path to the file>"`.
    It prints totals, the most-blocked domains, and every **allowed** domain with its first-seen time, count and CNAME. Domains with ad-like names are marked `<- check`.
 3. For each suspicious domain, check the four things used in the analysis:
    - Does it appear only while ads show?
@@ -699,9 +695,9 @@ dig @127.0.0.1 example.com +short       # -> a real IP
 Use `dig` or add a trailing dot in `nslookup doubleclick.net. 127.0.0.1` to avoid the search-domain mix-up from Problem 13.
 
 ### 11.8 Query-log analysis on Linux
-`scripts/analyze-client.py` works with Python 3 unchanged; just point it at your credentials file, because its default path is the Windows one:
+`scripts/analyze-client.py` works with Python 3 unchanged; give it the password with `--creds` (a text file with a `Password: …` line) or let it ask:
 ```bash
-python3 scripts/analyze-client.py 192.168.1.50 --creds ~/admin-credentials.txt
+python3 scripts/analyze-client.py 192.168.1.50 --creds /path/to/your-password-file.txt
 # or: --password 'yourpassword'   (lands in shell history — prefer --creds)
 # remote server: --server http://192.168.1.10
 ```

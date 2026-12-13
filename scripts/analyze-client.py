@@ -1,15 +1,22 @@
-import argparse, base64, collections, datetime, json, re, sys, urllib.parse, urllib.request
+import argparse, base64, getpass, os, collections, datetime, json, re, sys, urllib.parse, urllib.request
 
 ap = argparse.ArgumentParser()
 ap.add_argument('client', help='device IP as shown in the Query Log, e.g. 192.168.1.20')
 ap.add_argument('--server', default='http://127.0.0.1')
 ap.add_argument('--user', default='admin')
 ap.add_argument('--password')
-ap.add_argument('--creds', default=r'D:\AdGuard\admin-credentials.txt')
+# Password: --password, or --creds <file with a 'Password: ...' line> (default: the file named in
+# the ADGUARD_CREDS environment variable); otherwise the script asks for it.
+ap.add_argument('--creds', default=os.environ.get('ADGUARD_CREDS'))
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding='utf-8')
 
-pw = a.password or re.search(r'^Password:\s+(\S+)', open(a.creds, encoding='utf-8-sig').read(), re.M).group(1)
+if a.password:
+    pw = a.password
+elif a.creds:
+    pw = re.search(r'^Password:\s+(\S+)', open(a.creds, encoding='utf-8-sig').read(), re.M).group(1)
+else:
+    pw = getpass.getpass(f'AdGuard Home password for {a.user}: ')
 auth = 'Basic ' + base64.b64encode(f'{a.user}:{pw}'.encode()).decode()
 
 # 1. export (the API pages by 'older_than', which must be URL-encoded: it contains '+')

@@ -1,7 +1,7 @@
 ! Title: Custom Blocklist (this network)
 ! Description: Ad and tracking domains that got past the public blocklists on this network.
-!              Built from AdGuard Home query-log analysis. See D:\AdGuard\blocklists\ANALYSIS-phone.md
-! Homepage: D:\AdGuard\SETUP.md (section 10)
+!              Built from AdGuard Home query-log analysis. See README.md section 10.
+! Homepage: D:\AdGuard\README.md (section 10)
 ! Last modified: 2026-12-13
 !
 ! Syntax: one rule per line.  ||example.com^  blocks example.com AND all its subdomains.
